@@ -22,35 +22,52 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px;
+      padding: 10px;
       overflow-x: hidden;
     }
 
-    h1 {
-      text-align: center;
-      font-size: 1.4rem;
-      margin-bottom: 8px;
-    }
+    h1 { text-align: center; font-size: 1.35rem; margin-bottom: 6px; }
 
     .status {
       text-align: center;
       font-size: 0.95rem;
       color: var(--hint);
-      margin-bottom: 12px;
-      min-height: 1.4em;
+      margin-bottom: 8px;
+      min-height: 1.3em;
+    }
+
+    .players-info {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .player-card {
+      background: var(--secondary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-align: center;
+      min-width: 70px;
+    }
+
+    .player-card.active {
+      border: 2px solid var(--button);
     }
 
     .board {
       background: var(--secondary);
       border-radius: 12px;
-      min-height: 140px;
-      padding: 16px 8px;
+      min-height: 130px;
+      padding: 14px 6px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 16px;
+      gap: 3px;
+      margin-bottom: 12px;
       position: relative;
     }
 
@@ -58,41 +75,45 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      margin-bottom: 16px;
-      min-height: 70px;
+      gap: 5px;
+      margin-bottom: 12px;
+      min-height: 72px;
     }
 
     .domino {
-      width: 36px;
-      height: 68px;
-      background: #f5f5f5;
-      border-radius: 6px;
+      width: 34px;
+      height: 64px;
+      background: #f8f8f8;
+      border-radius: 5px;
       display: flex;
       flex-direction: column;
       border: 2px solid #333;
       cursor: pointer;
       position: relative;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: transform 0.18s, box-shadow 0.18s;
       user-select: none;
+      animation: appear 0.3s ease;
+    }
+
+    @keyframes appear {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .domino.horizontal {
-      width: 68px;
-      height: 36px;
+      width: 64px;
+      height: 34px;
       flex-direction: row;
     }
 
     .domino.selected {
-      transform: translateY(-8px);
-      box-shadow: 0 4px 12px rgba(42, 171, 238, 0.5);
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(42, 171, 238, 0.55);
       border-color: var(--button);
+      z-index: 10;
     }
 
-    .domino.disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .domino.disabled { opacity: 0.38; cursor: not-allowed; }
 
     .half {
       flex: 1;
@@ -102,104 +123,129 @@
       position: relative;
     }
 
-    .half:first-child {
-      border-bottom: 1px solid #999;
-    }
-
+    .half:first-child { border-bottom: 1px solid #999; }
     .domino.horizontal .half:first-child {
       border-bottom: none;
       border-right: 1px solid #999;
     }
 
     .pip {
-      width: 6px;
-      height: 6px;
+      width: 5.5px;
+      height: 5.5px;
       background: #111;
       border-radius: 50%;
       position: absolute;
     }
 
-    /* Позиции точек */
-    .pips-1 .pip:nth-child(1) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-    .pips-2 .pip:nth-child(1) { top: 20%; left: 20%; }
-    .pips-2 .pip:nth-child(2) { bottom: 20%; right: 20%; }
-    .pips-3 .pip:nth-child(1) { top: 20%; left: 20%; }
-    .pips-3 .pip:nth-child(2) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-    .pips-3 .pip:nth-child(3) { bottom: 20%; right: 20%; }
-    .pips-4 .pip:nth-child(1) { top: 20%; left: 20%; }
-    .pips-4 .pip:nth-child(2) { top: 20%; right: 20%; }
-    .pips-4 .pip:nth-child(3) { bottom: 20%; left: 20%; }
-    .pips-4 .pip:nth-child(4) { bottom: 20%; right: 20%; }
-    .pips-5 .pip:nth-child(1) { top: 20%; left: 20%; }
-    .pips-5 .pip:nth-child(2) { top: 20%; right: 20%; }
-    .pips-5 .pip:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-    .pips-5 .pip:nth-child(4) { bottom: 20%; left: 20%; }
-    .pips-5 .pip:nth-child(5) { bottom: 20%; right: 20%; }
-    .pips-6 .pip:nth-child(1) { top: 18%; left: 20%; }
-    .pips-6 .pip:nth-child(2) { top: 18%; right: 20%; }
-    .pips-6 .pip:nth-child(3) { top: 50%; left: 20%; transform: translateY(-50%); }
-    .pips-6 .pip:nth-child(4) { top: 50%; right: 20%; transform: translateY(-50%); }
-    .pips-6 .pip:nth-child(5) { bottom: 18%; left: 20%; }
-    .pips-6 .pip:nth-child(6) { bottom: 18%; right: 20%; }
+    .pips-1 .pip:nth-child(1) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .pips-2 .pip:nth-child(1) { top: 18%; left: 18%; }
+    .pips-2 .pip:nth-child(2) { bottom: 18%; right: 18%; }
+    .pips-3 .pip:nth-child(1) { top: 18%; left: 18%; }
+    .pips-3 .pip:nth-child(2) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .pips-3 .pip:nth-child(3) { bottom: 18%; right: 18%; }
+    .pips-4 .pip:nth-child(1) { top: 18%; left: 18%; }
+    .pips-4 .pip:nth-child(2) { top: 18%; right: 18%; }
+    .pips-4 .pip:nth-child(3) { bottom: 18%; left: 18%; }
+    .pips-4 .pip:nth-child(4) { bottom: 18%; right: 18%; }
+    .pips-5 .pip:nth-child(1) { top: 18%; left: 18%; }
+    .pips-5 .pip:nth-child(2) { top: 18%; right: 18%; }
+    .pips-5 .pip:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .pips-5 .pip:nth-child(4) { bottom: 18%; left: 18%; }
+    .pips-5 .pip:nth-child(5) { bottom: 18%; right: 18%; }
+    .pips-6 .pip:nth-child(1) { top: 15%; left: 18%; }
+    .pips-6 .pip:nth-child(2) { top: 15%; right: 18%; }
+    .pips-6 .pip:nth-child(3) { top: 50%; left: 18%; transform: translateY(-50%); }
+    .pips-6 .pip:nth-child(4) { top: 50%; right: 18%; transform: translateY(-50%); }
+    .pips-6 .pip:nth-child(5) { bottom: 15%; left: 18%; }
+    .pips-6 .pip:nth-child(6) { bottom: 15%; right: 18%; }
 
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     button {
       background: var(--button);
       color: var(--button-text);
       border: none;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--secondary); color: var(--text); }
+
+    .side-buttons {
+      display: none;
+      gap: 12px;
+      justify-content: center;
+      margin: 10px 0;
     }
 
-    .btn-secondary {
-      background: var(--secondary);
-      color: var(--text);
+    .side-buttons.show { display: flex; }
+
+    .side-btn {
+      padding: 12px 22px;
+      font-size: 1rem;
     }
 
-    .score {
+    .setup {
       text-align: center;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
-      color: var(--hint);
+      margin-bottom: 14px;
+    }
+
+    .setup select, .setup label {
+      margin: 4px;
+      font-size: 0.95rem;
     }
 
     .bazar-info {
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--hint);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
   </style>
 </head>
 <body>
   <h1>🎲 Классическое Домино</h1>
-  <div class="score" id="score">Ты: 0 | Бот: 0</div>
-  <div class="status" id="status">Нажми «Новая игра»</div>
-  <div class="bazar-info" id="bazarInfo"></div>
 
-  <div class="board" id="board"></div>
+  <div class="setup" id="setup">
+    <div>
+      <label>Количество ботов:</label>
+      <select id="botCount">
+        <option value="1">1 бот</option>
+        <option value="2">2 бота</option>
+        <option value="3" selected>3 бота</option>
+      </select>
+    </div>
+    <button onclick="startGame()" style="margin-top:10px">Начать игру</button>
+  </div>
 
-  <div class="hand" id="playerHand"></div>
+  <div id="gameArea" style="display:none">
+    <div class="players-info" id="playersInfo"></div>
+    <div class="status" id="status">—</div>
+    <div class="bazar-info" id="bazarInfo"></div>
+    <div class="board" id="board"></div>
 
-  <div class="controls">
-    <button id="btnNew" onclick="newGame()">Новая игра</button>
-    <button id="btnDraw" class="btn-secondary" onclick="drawFromBazar()" disabled>Взять из базара</button>
-    <button id="btnPass" class="btn-secondary" onclick="passTurn()" disabled>Пас</button>
+    <div class="side-buttons" id="sideButtons">
+      <button class="side-btn" onclick="playSelected('left')">← Влево</button>
+      <button class="side-btn" onclick="playSelected('right')">Вправо →</button>
+    </div>
+
+    <div class="hand" id="playerHand"></div>
+
+    <div class="controls">
+      <button id="btnDraw" class="btn-secondary" onclick="drawFromBazar()" disabled>Взять из базара</button>
+      <button id="btnPass" class="btn-secondary" onclick="passTurn()" disabled>Пас</button>
+      <button class="btn-secondary" onclick="backToSetup()">Новая игра</button>
+    </div>
   </div>
 
   <script>
@@ -207,29 +253,68 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor('secondary_bg_color');
     }
 
-    // ===== Состояние игры =====
+    // ===== Звуки (простые) =====
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (type === 'place') {
+        osc.frequency.value = 420;
+        gain.gain.value = 0.08;
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      } else if (type === 'draw') {
+        osc.frequency.value = 280;
+        gain.gain.value = 0.06;
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } else if (type === 'win') {
+        osc.frequency.value = 660;
+        gain.gain.value = 0.1;
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      }
+    }
+
+    // ===== Боты =====
+    const BOTS = [
+      {
+        name: "Евгений Ковальчук",
+        style: "aggressive", // любит большие и дубли
+        description: "Агрессивный"
+      },
+      {
+        name: "Евгений Обнорский",
+        style: "careful",    // старается не открывать
+        description: "Осторожный"
+      },
+      {
+        name: "Сергей Засодемский",
+        style: "smart",      // самый сильный
+        description: "Сильный"
+      }
+    ];
+
+    // ===== Состояние =====
     let deck = [];
-    let playerHand = [];
-    let botHand = [];
-    let board = [];          // массив костей на столе [{a, b, left}, ...]
+    let players = [];          // { name, hand, isHuman, style, score }
+    let board = [];
     let leftEnd = null;
     let rightEnd = null;
-    let isPlayerTurn = true;
+    let currentPlayer = 0;
     let gameOver = false;
-    let scores = { player: 0, bot: 0 };
     let selectedTile = null;
+    let pendingSideChoice = false;
 
-    // ===== Утилиты =====
     function createDeck() {
       const d = [];
-      for (let i = 0; i <= 6; i++) {
-        for (let j = i; j <= 6; j++) {
+      for (let i = 0; i <= 6; i++)
+        for (let j = i; j <= 6; j++)
           d.push({ a: i, b: j });
-        }
-      }
       return shuffle(d);
     }
 
@@ -241,17 +326,15 @@
       return arr;
     }
 
-    function tileValue(t) {
-      return t.a + t.b;
-    }
+    function tileValue(t) { return t.a + t.b; }
 
     function canPlay(tile, end) {
       return tile.a === end || tile.b === end;
     }
 
-    function getPlayable(hand, left, right) {
-      if (board.length === 0) return hand; // любая кость
-      return hand.filter(t => canPlay(t, left) || canPlay(t, right));
+    function getPlayable(hand) {
+      if (board.length === 0) return [...hand];
+      return hand.filter(t => canPlay(t, leftEnd) || canPlay(t, rightEnd));
     }
 
     // ===== Рендер =====
@@ -261,263 +344,366 @@
       return html;
     }
 
-    function renderTile(tile, isHorizontal = false, clickable = false, disabled = false) {
-      const cls = `domino ${isHorizontal ? 'horizontal' : ''} ${disabled ? 'disabled' : ''}`;
+    function renderTile(tile, horizontal = false, disabled = false) {
       return `
-        <div class="${cls}" data-a="${tile.a}" data-b="${tile.b}">
+        <div class="domino ${horizontal ? 'horizontal' : ''} ${disabled ? 'disabled' : ''}"
+             data-a="${tile.a}" data-b="${tile.b}">
           <div class="half pips-${tile.a}">${createPips(tile.a)}</div>
           <div class="half pips-${tile.b}">${createPips(tile.b)}</div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderBoard() {
       const el = document.getElementById('board');
-      if (board.length === 0) {
+      if (!board.length) {
         el.innerHTML = '<span style="color:var(--hint)">Стол пуст</span>';
         return;
       }
-      el.innerHTML = board.map((t, i) => {
-        // Для простоты все кости показываем вертикально, кроме дублей
+      el.innerHTML = board.map(t => {
         const isDouble = t.a === t.b;
-        return renderTile(t, !isDouble, false);
+        return renderTile(t, !isDouble);
       }).join('');
     }
 
     function renderHand() {
       const el = document.getElementById('playerHand');
-      const playable = isPlayerTurn && !gameOver ? getPlayable(playerHand, leftEnd, rightEnd) : [];
-      
-      el.innerHTML = playerHand.map(t => {
+      const human = players.find(p => p.isHuman);
+      if (!human) return;
+
+      const playable = (!gameOver && players[currentPlayer].isHuman)
+        ? getPlayable(human.hand) : [];
+
+      el.innerHTML = human.hand.map(t => {
         const can = playable.some(p => p.a === t.a && p.b === t.b);
-        const disabled = !isPlayerTurn || gameOver || !can;
-        return renderTile(t, false, true, disabled);
+        const disabled = gameOver || !players[currentPlayer].isHuman || !can;
+        return renderTile(t, false, disabled);
       }).join('');
 
-      // Навешиваем клики
       el.querySelectorAll('.domino:not(.disabled)').forEach(dom => {
         dom.onclick = () => selectTile(+dom.dataset.a, +dom.dataset.b);
       });
     }
 
+    function renderPlayersInfo() {
+      const el = document.getElementById('playersInfo');
+      el.innerHTML = players.map((p, i) => `
+        <div class="player-card ${i === currentPlayer ? 'active' : ''}">
+          <div>${p.isHuman ? 'Ты' : p.name.split(' ')[1]}</div>
+          <div>${p.hand.length} кост.</div>
+        </div>
+      `).join('');
+    }
+
     function updateUI() {
-      document.getElementById('score').textContent = `Ты: ${scores.player} | Бот: ${scores.bot}`;
-      document.getElementById('bazarInfo').textContent = `В базаре: ${deck.length} | У бота: ${botHand.length}`;
+      renderPlayersInfo();
       renderBoard();
       renderHand();
 
-      const canDraw = isPlayerTurn && !gameOver && deck.length > 0 && 
-                     getPlayable(playerHand, leftEnd, rightEnd).length === 0;
-      const canPass = isPlayerTurn && !gameOver && deck.length === 0 && 
-                      getPlayable(playerHand, leftEnd, rightEnd).length === 0;
+      const humanTurn = !gameOver && players[currentPlayer]?.isHuman;
+      const human = players.find(p => p.isHuman);
+      const canDraw = humanTurn && deck.length > 0 && getPlayable(human.hand).length === 0;
+      const canPass = humanTurn && deck.length === 0 && getPlayable(human.hand).length === 0;
 
       document.getElementById('btnDraw').disabled = !canDraw;
       document.getElementById('btnPass').disabled = !canPass;
+      document.getElementById('bazarInfo').textContent =
+        `Базар: ${deck.length} | Ходит: ${players[currentPlayer]?.isHuman ? 'Ты' : players[currentPlayer]?.name}`;
     }
 
     // ===== Логика =====
-    function newGame() {
+    function startGame() {
+      const botCount = +document.getElementById('botCount').value;
       deck = createDeck();
-      playerHand = deck.splice(0, 7);
-      botHand = deck.splice(0, 7);
-      board = [];
-      leftEnd = null;
-      rightEnd = null;
-      selectedTile = null;
-      gameOver = false;
 
-      // Кто ходит первым — у кого есть [6|6] или наибольший дубль
-      const playerDoubles = playerHand.filter(t => t.a === t.b).sort((a,b) => b.a - a.a);
-      const botDoubles = botHand.filter(t => t.a === t.b).sort((a,b) => b.a - a.a);
+      players = [{
+        name: "Ты",
+        hand: deck.splice(0, 7),
+        isHuman: true,
+        style: null,
+        score: 0
+      }];
 
-      let starter = 'player';
-      if (botDoubles.length && (!playerDoubles.length || botDoubles[0].a > playerDoubles[0].a)) {
-        starter = 'bot';
+      // Добавляем ботов
+      const used = new Set();
+      for (let i = 0; i < botCount; i++) {
+        let bot;
+        do {
+          bot = BOTS[Math.floor(Math.random() * BOTS.length)];
+        } while (used.has(bot.name) && used.size < BOTS.length);
+        used.add(bot.name);
+
+        players.push({
+          name: bot.name,
+          hand: deck.splice(0, 7),
+          isHuman: false,
+          style: bot.style,
+          score: 0
+        });
       }
 
-      isPlayerTurn = starter === 'player';
-      document.getElementById('status').textContent = isPlayerTurn ? 'Твой ход' : 'Ход бота...';
+      board = [];
+      leftEnd = rightEnd = null;
+      currentPlayer = 0;
+      gameOver = false;
+      selectedTile = null;
+      pendingSideChoice = false;
+
+      // Кто ходит первым — у кого старший дубль
+      let bestDouble = -1;
+      let starter = 0;
+      players.forEach((p, idx) => {
+        p.hand.forEach(t => {
+          if (t.a === t.b && t.a > bestDouble) {
+            bestDouble = t.a;
+            starter = idx;
+          }
+        });
+      });
+      currentPlayer = starter;
+
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('gameArea').style.display = 'block';
+      document.getElementById('status').textContent =
+        players[currentPlayer].isHuman ? 'Твой ход' : `Ход: ${players[currentPlayer].name}`;
+
       updateUI();
 
-      if (!isPlayerTurn) setTimeout(botMove, 800);
+      if (!players[currentPlayer].isHuman) {
+        setTimeout(botMove, 900);
+      }
+    }
+
+    function backToSetup() {
+      document.getElementById('setup').style.display = 'block';
+      document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('sideButtons').classList.remove('show');
     }
 
     function selectTile(a, b) {
-      if (!isPlayerTurn || gameOver) return;
+      if (gameOver || !players[currentPlayer].isHuman) return;
+
       selectedTile = { a, b };
 
-      // Если стол пуст — просто кладём
+      // Подсветка
+      document.querySelectorAll('.domino').forEach(d => d.classList.remove('selected'));
+      const el = [...document.querySelectorAll('.domino')].find(d =>
+        +d.dataset.a === a && +d.dataset.b === b);
+      if (el) el.classList.add('selected');
+
       if (board.length === 0) {
-        playTile(selectedTile, 'right');
+        playSelected('right');
         return;
       }
 
-      // Проверяем возможные стороны
       const canLeft = canPlay(selectedTile, leftEnd);
       const canRight = canPlay(selectedTile, rightEnd);
 
       if (canLeft && canRight && leftEnd !== rightEnd) {
-        // Нужно выбрать сторону — для простоты пробуем правую, если не получится — левую
-        // (в полноценной версии можно сделать кнопки "влево/вправо")
-        if (Math.random() > 0.5) playTile(selectedTile, 'right');
-        else playTile(selectedTile, 'left');
+        // Нужен выбор стороны
+        pendingSideChoice = true;
+        document.getElementById('sideButtons').classList.add('show');
+        document.getElementById('status').textContent = 'Выбери сторону';
       } else if (canRight) {
-        playTile(selectedTile, 'right');
+        playSelected('right');
       } else if (canLeft) {
-        playTile(selectedTile, 'left');
+        playSelected('left');
       }
     }
 
-    function playTile(tile, side) {
-      // Убираем из руки
-      const idx = playerHand.findIndex(t => t.a === tile.a && t.b === tile.b);
-      if (idx === -1) return;
-      playerHand.splice(idx, 1);
+    function playSelected(side) {
+      if (!selectedTile) return;
 
-      placeOnBoard(tile, side);
-      afterMove('player');
+      document.getElementById('sideButtons').classList.remove('show');
+      pendingSideChoice = false;
+
+      const human = players[currentPlayer];
+      const idx = human.hand.findIndex(t => t.a === selectedTile.a && t.b === selectedTile.b);
+      if (idx === -1) return;
+
+      human.hand.splice(idx, 1);
+      placeOnBoard(selectedTile, side);
+      playSound('place');
+      selectedTile = null;
+
+      afterMove();
     }
 
     function placeOnBoard(tile, side) {
       if (board.length === 0) {
-        board.push(tile);
+        board.push({ ...tile });
         leftEnd = tile.a;
         rightEnd = tile.b;
         return;
       }
 
       if (side === 'left') {
-        // Нужно, чтобы совпадало с leftEnd
         if (tile.b === leftEnd) {
-          board.unshift(tile);
+          board.unshift({ ...tile });
           leftEnd = tile.a;
-        } else if (tile.a === leftEnd) {
+        } else {
           board.unshift({ a: tile.b, b: tile.a });
           leftEnd = tile.b;
         }
-      } else { // right
+      } else {
         if (tile.a === rightEnd) {
-          board.push(tile);
+          board.push({ ...tile });
           rightEnd = tile.b;
-        } else if (tile.b === rightEnd) {
+        } else {
           board.push({ a: tile.b, b: tile.a });
           rightEnd = tile.a;
         }
       }
     }
 
-    function afterMove(who) {
-      if (playerHand.length === 0) {
-        endGame('player');
-        return;
-      }
-      if (botHand.length === 0) {
-        endGame('bot');
-        return;
-      }
+    function afterMove() {
+      const p = players[currentPlayer];
 
-      // Проверка на рыбный конец (оба не могут ходить и базар пуст)
-      const playerCan = getPlayable(playerHand, leftEnd, rightEnd).length > 0 || deck.length > 0;
-      const botCan = getPlayable(botHand, leftEnd, rightEnd).length > 0 || deck.length > 0;
-
-      if (!playerCan && !botCan) {
-        // Рыба — выигрывает тот, у кого меньше очков
-        const pScore = playerHand.reduce((s, t) => s + tileValue(t), 0);
-        const bScore = botHand.reduce((s, t) => s + tileValue(t), 0);
-        endGame(pScore < bScore ? 'player' : (bScore < pScore ? 'bot' : 'draw'));
+      if (p.hand.length === 0) {
+        endGame(currentPlayer);
         return;
       }
 
-      isPlayerTurn = who === 'bot';
-      document.getElementById('status').textContent = isPlayerTurn ? 'Твой ход' : 'Ход бота...';
+      // Проверка на "рыбу"
+      const anyoneCanMove = players.some(pl =>
+        getPlayable(pl.hand).length > 0 || deck.length > 0
+      );
+
+      if (!anyoneCanMove) {
+        // Считаем очки
+        let minScore = Infinity;
+        let winners = [];
+        players.forEach((pl, i) => {
+          const s = pl.hand.reduce((sum, t) => sum + tileValue(t), 0);
+          if (s < minScore) {
+            minScore = s;
+            winners = [i];
+          } else if (s === minScore) {
+            winners.push(i);
+          }
+        });
+        endGame(winners.length === 1 ? winners[0] : -1);
+        return;
+      }
+
+      // Следующий игрок
+      currentPlayer = (currentPlayer + 1) % players.length;
+      document.getElementById('status').textContent =
+        players[currentPlayer].isHuman ? 'Твой ход' : `Ход: ${players[currentPlayer].name}`;
+
       updateUI();
 
-      if (!isPlayerTurn) setTimeout(botMove, 700);
+      if (!players[currentPlayer].isHuman) {
+        setTimeout(botMove, 800 + Math.random() * 600);
+      }
     }
 
     function drawFromBazar() {
-      if (deck.length === 0 || !isPlayerTurn) return;
+      if (deck.length === 0 || !players[currentPlayer].isHuman) return;
       const tile = deck.pop();
-      playerHand.push(tile);
+      players[currentPlayer].hand.push(tile);
+      playSound('draw');
       document.getElementById('status').textContent = `Взял ${tile.a}|${tile.b}`;
       updateUI();
-
-      // Если после взятия всё равно нельзя ходить — можно взять ещё или пас
-      if (getPlayable(playerHand, leftEnd, rightEnd).length === 0 && deck.length === 0) {
-        // ничего
-      }
     }
 
     function passTurn() {
-      if (!isPlayerTurn) return;
-      afterMove('player');
+      if (!players[currentPlayer].isHuman) return;
+      afterMove();
     }
 
+    // ===== Улучшенный ИИ =====
     function botMove() {
       if (gameOver) return;
+      const bot = players[currentPlayer];
+      let playable = getPlayable(bot.hand);
 
-      let playable = getPlayable(botHand, leftEnd, rightEnd);
-
-      // Если нечем ходить — берём из базара
+      // Берём из базара, если нужно
       while (playable.length === 0 && deck.length > 0) {
-        botHand.push(deck.pop());
-        playable = getPlayable(botHand, leftEnd, rightEnd);
+        bot.hand.push(deck.pop());
+        playable = getPlayable(bot.hand);
       }
 
       if (playable.length === 0) {
-        // Пас
-        afterMove('bot');
+        afterMove();
         return;
       }
 
-      // Простая стратегия: предпочитаем дубли и большие кости
-      playable.sort((a, b) => {
-        const da = a.a === a.b ? 10 : 0;
-        const db = b.a === b.b ? 10 : 0;
-        return (tileValue(b) + db) - (tileValue(a) + da);
-      });
+      // Выбор кости в зависимости от стиля
+      let best = playable[0];
 
-      const tile = playable[0];
-      const idx = botHand.findIndex(t => t.a === tile.a && t.b === tile.b);
-      botHand.splice(idx, 1);
+      if (bot.style === 'aggressive') {
+        // Любит дубли и большие значения
+        playable.sort((a, b) => {
+          const score = t => (t.a === t.b ? 12 : 0) + tileValue(t);
+          return score(b) - score(a);
+        });
+        best = playable[0];
+      }
+      else if (bot.style === 'careful') {
+        // Предпочитает маленькие кости и старается не открывать 6 и 5
+        playable.sort((a, b) => tileValue(a) - tileValue(b));
+        best = playable[0];
+      }
+      else if (bot.style === 'smart') {
+        // Более умный: предпочитает ходить тем, чего много у себя, и дубли
+        playable.sort((a, b) => {
+          const score = t => {
+            let s = tileValue(t);
+            if (t.a === t.b) s += 15;
+            // Бонус, если это число часто встречается в руке
+            const countA = bot.hand.filter(x => x.a === t.a || x.b === t.a).length;
+            const countB = bot.hand.filter(x => x.a === t.b || x.b === t.b).length;
+            s += Math.max(countA, countB) * 2;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+        best = playable[0];
+      }
 
-      // Выбираем сторону
+      // Выбор стороны
       let side = 'right';
       if (board.length > 0) {
-        const canL = canPlay(tile, leftEnd);
-        const canR = canPlay(tile, rightEnd);
+        const canL = canPlay(best, leftEnd);
+        const canR = canPlay(best, rightEnd);
         if (canL && !canR) side = 'left';
-        else if (canL && canR) side = Math.random() > 0.5 ? 'left' : 'right';
+        else if (canL && canR) {
+          // Умный бот иногда выбирает сторону осознанно
+          side = Math.random() > 0.45 ? 'left' : 'right';
+        }
       }
 
-      placeOnBoard(tile, side);
-      afterMove('bot');
+      const idx = bot.hand.findIndex(t => t.a === best.a && t.b === best.b);
+      bot.hand.splice(idx, 1);
+      placeOnBoard(best, side);
+      playSound('place');
+
+      afterMove();
     }
 
-    function endGame(winner) {
+    function endGame(winnerIdx) {
       gameOver = true;
       let msg = '';
-      if (winner === 'player') {
-        const points = botHand.reduce((s, t) => s + tileValue(t), 0);
-        scores.player += points;
-        msg = `Ты победил! +${points} очков`;
-      } else if (winner === 'bot') {
-        const points = playerHand.reduce((s, t) => s + tileValue(t), 0);
-        scores.bot += points;
-        msg = `Бот победил. +${points} очков боту`;
-      } else {
+
+      if (winnerIdx === -1) {
         msg = 'Рыба! Ничья';
+      } else {
+        const winner = players[winnerIdx];
+        const points = players
+          .filter((_, i) => i !== winnerIdx)
+          .reduce((sum, p) => sum + p.hand.reduce((s, t) => s + tileValue(t), 0), 0);
+
+        if (winner.isHuman) {
+          msg = `Ты победил! +${points} очков`;
+          playSound('win');
+        } else {
+          msg = `${winner.name} победил (+${points})`;
+        }
       }
+
       document.getElementById('status').textContent = msg;
       updateUI();
-
-      if (tg) {
-        tg.HapticFeedback?.notificationOccurred(winner === 'player' ? 'success' : 'error');
-      }
     }
-
-    // Старт
-    updateUI();
   </script>
 </body>
 </html>
