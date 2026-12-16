@@ -3,707 +3,693 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Классическое Домино</title>
+  <title>PXT Alco Bowling</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
-      --bg: var(--tg-theme-bg-color, #1c1c1e);
-      --text: var(--tg-theme-text-color, #ffffff);
-      --hint: var(--tg-theme-hint-color, #8e8e93);
-      --button: var(--tg-theme-button-color, #2aabee);
-      --button-text: var(--tg-theme-button-text-color, #ffffff);
-      --secondary: var(--tg-theme-secondary-bg-color, #2c2c2e);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #000;
+      color: #fff;
+      font-family: 'Courier New', Courier, monospace;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 10px;
-      overflow-x: hidden;
-    }
-
-    h1 { text-align: center; font-size: 1.35rem; margin-bottom: 6px; }
-
-    .status {
-      text-align: center;
-      font-size: 0.95rem;
-      color: var(--hint);
-      margin-bottom: 8px;
-      min-height: 1.3em;
-    }
-
-    .players-info {
-      display: flex;
-      justify-content: space-around;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
-    }
-
-    .player-card {
-      background: var(--secondary);
-      padding: 5px 10px;
-      border-radius: 8px;
-      text-align: center;
-      min-width: 70px;
-    }
-
-    .player-card.active {
-      border: 2px solid var(--button);
-    }
-
-    .board {
-      background: var(--secondary);
-      border-radius: 12px;
-      min-height: 130px;
-      padding: 14px 6px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 3px;
-      margin-bottom: 12px;
-      position: relative;
-    }
-
-    .hand {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
-      margin-bottom: 12px;
-      min-height: 72px;
-    }
-
-    .domino {
-      width: 34px;
-      height: 64px;
-      background: #f8f8f8;
-      border-radius: 5px;
       display: flex;
       flex-direction: column;
-      border: 2px solid #333;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.18s, box-shadow 0.18s;
-      user-select: none;
-      animation: appear 0.3s ease;
+      align-items: center;
+      min-height: 100%;
+      padding-bottom: 40px;
     }
 
-    @keyframes appear {
-      from { transform: scale(0.6); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .domino.horizontal {
-      width: 64px;
-      height: 34px;
-      flex-direction: row;
-    }
-
-    .domino.selected {
-      transform: translateY(-10px) scale(1.05);
-      box-shadow: 0 6px 16px rgba(42, 171, 238, 0.55);
-      border-color: var(--button);
-      z-index: 10;
-    }
-
-    .domino.disabled { opacity: 0.38; cursor: not-allowed; }
-
-    .half {
-      flex: 1;
+    /* ===== INTRO ===== */
+    #intro {
+      text-align: center;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      background: #000;
+      z-index: 100;
+    }
+
+    #pxt-title {
+      font-size: 72px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #pxt-title.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #alco-title {
+      font-size: 22px;
+      letter-spacing: 6px;
+      text-transform: lowercase;
+      margin-top: 12px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.9s ease 0.6s;
+      color: #ccc;
+    }
+
+    #alco-title.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 16px 60px;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ===== REGISTER ===== */
+    #register-screen {
+      justify-content: center;
+    }
+
+    #register-screen h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+      letter-spacing: 3px;
+    }
+
+    input {
+      background: #111;
+      border: 2px solid #333;
+      color: #fff;
+      font-size: 20px;
+      padding: 14px 20px;
+      width: 100%;
+      max-width: 280px;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+
+    input:focus {
+      border-color: #fff;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      background: #111;
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 16px 48px;
+      cursor: pointer;
+      letter-spacing: 4px;
+      font-family: inherit;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      margin-top: 20px;
+    }
+
+    .btn:active {
+      background: #fff;
+      color: #000;
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ===== GAME ===== */
+    #game-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 16px;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+
+    #status-text {
+      margin: 10px 0 20px;
+      font-size: 16px;
+      color: #aaa;
+      min-height: 24px;
+      text-align: center;
+    }
+
+    /* BOTTLES */
+    #bottles-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 280px;
+      margin-bottom: 20px;
+      min-height: 130px;
       position: relative;
     }
 
-    .half:first-child { border-bottom: 1px solid #999; }
-    .domino.horizontal .half:first-child {
-      border-bottom: none;
-      border-right: 1px solid #999;
+    .bottle {
+      font-size: 36px;
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      display: inline-block;
+      filter: drop-shadow(0 0 4px rgba(255,200,0,0.4));
     }
 
-    .pip {
-      width: 5.5px;
-      height: 5.5px;
-      background: #111;
-      border-radius: 50%;
+    .bottle.broken {
+      transform: translateY(60px) rotate(45deg) scale(0.3);
+      opacity: 0;
+      filter: blur(2px);
+    }
+
+    .bottle.shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-5deg); }
+      40% { transform: translateX(6px) rotate(5deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* BALL */
+    #ball {
+      font-size: 42px;
       position: absolute;
+      bottom: 200px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      z-index: 10;
+      pointer-events: none;
     }
 
-    .pips-1 .pip:nth-child(1) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
-    .pips-2 .pip:nth-child(1) { top: 18%; left: 18%; }
-    .pips-2 .pip:nth-child(2) { bottom: 18%; right: 18%; }
-    .pips-3 .pip:nth-child(1) { top: 18%; left: 18%; }
-    .pips-3 .pip:nth-child(2) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
-    .pips-3 .pip:nth-child(3) { bottom: 18%; right: 18%; }
-    .pips-4 .pip:nth-child(1) { top: 18%; left: 18%; }
-    .pips-4 .pip:nth-child(2) { top: 18%; right: 18%; }
-    .pips-4 .pip:nth-child(3) { bottom: 18%; left: 18%; }
-    .pips-4 .pip:nth-child(4) { bottom: 18%; right: 18%; }
-    .pips-5 .pip:nth-child(1) { top: 18%; left: 18%; }
-    .pips-5 .pip:nth-child(2) { top: 18%; right: 18%; }
-    .pips-5 .pip:nth-child(3) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
-    .pips-5 .pip:nth-child(4) { bottom: 18%; left: 18%; }
-    .pips-5 .pip:nth-child(5) { bottom: 18%; right: 18%; }
-    .pips-6 .pip:nth-child(1) { top: 15%; left: 18%; }
-    .pips-6 .pip:nth-child(2) { top: 15%; right: 18%; }
-    .pips-6 .pip:nth-child(3) { top: 50%; left: 18%; transform: translateY(-50%); }
-    .pips-6 .pip:nth-child(4) { top: 50%; right: 18%; transform: translateY(-50%); }
-    .pips-6 .pip:nth-child(5) { bottom: 15%; left: 18%; }
-    .pips-6 .pip:nth-child(6) { bottom: 15%; right: 18%; }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 6px;
+    #ball.flying {
+      opacity: 1;
+      animation: fly 0.7s ease-out forwards;
     }
 
-    button {
-      background: var(--button);
-      color: var(--button-text);
-      border: none;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
+    @keyframes fly {
+      0% { transform: translateX(-50%) translateY(0) scale(1); }
+      70% { transform: translateX(-50%) translateY(-180px) scale(0.9); }
+      100% { transform: translateX(-50%) translateY(-200px) scale(0.6); opacity: 0; }
     }
 
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary { background: var(--secondary); color: var(--text); }
+    /* THROW BUTTON */
+    #throw-btn {
+      font-size: 28px;
+      padding: 20px 60px;
+      background: #1a0000;
+      border-color: #f00;
+      color: #f00;
+      box-shadow: 0 0 20px rgba(255,0,0,0.3);
+    }
 
-    .side-buttons {
+    #throw-btn:active {
+      background: #f00;
+      color: #000;
+    }
+
+    /* RESULTS */
+    #results-area {
+      width: 100%;
+      margin-top: 20px;
       display: none;
-      gap: 12px;
-      justify-content: center;
-      margin: 10px 0;
+      flex-direction: column;
+      align-items: center;
     }
 
-    .side-buttons.show { display: flex; }
-
-    .side-btn {
-      padding: 12px 22px;
-      font-size: 1rem;
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      margin-bottom: 10px;
     }
 
-    .setup {
-      text-align: center;
-      margin-bottom: 14px;
+    .table th, .table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #222;
+      text-align: left;
     }
 
-    .setup select, .setup label {
-      margin: 4px;
-      font-size: 0.95rem;
+    .table th {
+      color: #888;
+      font-weight: normal;
+      font-size: 13px;
+      letter-spacing: 1px;
     }
 
-    .bazar-info {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--hint);
-      margin-bottom: 6px;
+    .table tr.me {
+      color: #0f0;
+      font-weight: bold;
+    }
+
+    .table tr.winner {
+      color: #ff0;
+    }
+
+    .place {
+      width: 36px;
+      color: #666;
+    }
+
+    #next-btn {
+      margin-top: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* FINAL */
+    #final-screen {
+      padding-top: 40px;
+    }
+
+    #final-title {
+      font-size: 32px;
+      margin-bottom: 24px;
+      letter-spacing: 3px;
+    }
+
+    #restart-btn {
+      margin-top: 30px;
     }
   </style>
 </head>
 <body>
-  <h1>🎲 Классическое Домино</h1>
 
-  <div class="setup" id="setup">
-    <div>
-      <label>Количество ботов:</label>
-      <select id="botCount">
-        <option value="1">1 бот</option>
-        <option value="2">2 бота</option>
-        <option value="3" selected>3 бота</option>
-      </select>
-    </div>
-    <button onclick="startGame()" style="margin-top:10px">Начать игру</button>
+  <!-- INTRO -->
+  <div id="intro">
+    <div id="pxt-title">PXT</div>
+    <div id="alco-title">alco bowling</div>
   </div>
 
-  <div id="gameArea" style="display:none">
-    <div class="players-info" id="playersInfo"></div>
-    <div class="status" id="status">—</div>
-    <div class="bazar-info" id="bazarInfo"></div>
-    <div class="board" id="board"></div>
+  <!-- REGISTER -->
+  <div id="register-screen" class="screen">
+    <h2>КТО ТЫ?</h2>
+    <input type="text" id="name-input" placeholder="ТВОЁ ИМЯ" maxlength="12" autocomplete="off">
+    <button class="btn" id="start-btn">СТАРТ</button>
+  </div>
 
-    <div class="side-buttons" id="sideButtons">
-      <button class="side-btn" onclick="playSelected('left')">← Влево</button>
-      <button class="side-btn" onclick="playSelected('right')">Вправо →</button>
+  <!-- GAME -->
+  <div id="game-screen" class="screen">
+    <div id="game-header">
+      <span id="round-info">РАУНД 1/10</span>
+      <span id="player-total">ОЧКИ: 0</span>
     </div>
 
-    <div class="hand" id="playerHand"></div>
+    <div id="status-text">ЖМИ ЖМЫХ</div>
 
-    <div class="controls">
-      <button id="btnDraw" class="btn-secondary" onclick="drawFromBazar()" disabled>Взять из базара</button>
-      <button id="btnPass" class="btn-secondary" onclick="passTurn()" disabled>Пас</button>
-      <button class="btn-secondary" onclick="backToSetup()">Новая игра</button>
+    <div id="bottles-area"></div>
+    <div id="ball">⚫</div>
+
+    <button class="btn" id="throw-btn">ЖМЫХ</button>
+
+    <div id="results-area">
+      <table class="table" id="round-table">
+        <thead>
+          <tr>
+            <th class="place">#</th>
+            <th>ИГРОК</th>
+            <th>РАУНД</th>
+            <th>ВСЕГО</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button class="btn" id="next-btn">ДАЛЕЕ</button>
     </div>
   </div>
 
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+  <!-- FINAL -->
+  <div id="final-screen" class="screen">
+    <div id="final-title">ИТОГИ</div>
+    <table class="table" id="final-table">
+      <thead>
+        <tr>
+          <th class="place">#</th>
+          <th>ИГРОК</th>
+          <th>ОЧКИ</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn" id="restart-btn">ЕЩЁ РАЗ</button>
+  </div>
 
-    // ===== Звуки (простые) =====
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(type) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      if (type === 'place') {
-        osc.frequency.value = 420;
-        gain.gain.value = 0.08;
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.08);
-      } else if (type === 'draw') {
-        osc.frequency.value = 280;
-        gain.gain.value = 0.06;
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.12);
-      } else if (type === 'win') {
-        osc.frequency.value = 660;
-        gain.gain.value = 0.1;
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.25);
+<script>
+  // Telegram WebApp
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor('#000000');
+    tg.setBackgroundColor('#000000');
+  }
+
+  // ===== SPEECH =====
+  let femaleVoice = null;
+
+  function loadVoices() {
+    const voices = speechSynthesis.getVoices();
+    // Ищем женский русский голос
+    femaleVoice = voices.find(v => 
+      v.lang.startsWith('ru') && 
+      (v.name.toLowerCase().includes('female') || 
+       v.name.toLowerCase().includes('жен') ||
+       v.name.includes('Milena') || 
+       v.name.includes('Katya') ||
+       v.name.includes('Irina') ||
+       v.name.includes('Elena') ||
+       v.name.includes('Google') ||
+       v.name.includes('Microsoft'))
+    ) || voices.find(v => v.lang.startsWith('ru')) || voices[0];
+  }
+
+  // Голоса подгружаются асинхронно
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  loadVoices();
+
+  function speak(text, rate = 1.15, pitch = 1.3) {
+    try {
+      // Останавливаем предыдущую речь, чтобы не накладывалось
+      speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ru-RU';
+      utter.rate = rate;
+      utter.pitch = pitch;   // выше = более женский
+      utter.volume = 1;
+
+      if (femaleVoice) {
+        utter.voice = femaleVoice;
       }
+
+      speechSynthesis.speak(utter);
+    } catch (e) {
+      console.log('Speech error', e);
     }
+  }
 
-    // ===== Боты =====
-    const BOTS = [
-      {
-        name: "Евгений Ковальчук",
-        style: "aggressive", // любит большие и дубли
-        description: "Агрессивный"
-      },
-      {
-        name: "Евгений Обнорский",
-        style: "careful",    // старается не открывать
-        description: "Осторожный"
-      },
-      {
-        name: "Сергей Засодемский",
-        style: "smart",      // самый сильный
-        description: "Сильный"
-      }
-    ];
+  // Кнопки → «Пуньк!»
+  function playPunk() {
+    speak('Пуньк!', 1.25, 1.45);
+  }
 
-    // ===== Состояние =====
-    let deck = [];
-    let players = [];          // { name, hand, isHuman, style, score }
-    let board = [];
-    let leftEnd = null;
-    let rightEnd = null;
-    let currentPlayer = 0;
-    let gameOver = false;
-    let selectedTile = null;
-    let pendingSideChoice = false;
+  // Разбитие бутылок → «Тыдыщ»
+  function playTydysh() {
+    speak('Тыдыщ', 1.3, 1.2);
+  }
 
-    function createDeck() {
-      const d = [];
-      for (let i = 0; i <= 6; i++)
-        for (let j = i; j <= 6; j++)
-          d.push({ a: i, b: j });
-      return shuffle(d);
-    }
-
-    function shuffle(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function tileValue(t) { return t.a + t.b; }
-
-    function canPlay(tile, end) {
-      return tile.a === end || tile.b === end;
-    }
-
-    function getPlayable(hand) {
-      if (board.length === 0) return [...hand];
-      return hand.filter(t => canPlay(t, leftEnd) || canPlay(t, rightEnd));
-    }
-
-    // ===== Рендер =====
-    function createPips(n) {
-      let html = '';
-      for (let i = 0; i < n; i++) html += '<div class="pip"></div>';
-      return html;
-    }
-
-    function renderTile(tile, horizontal = false, disabled = false) {
-      return `
-        <div class="domino ${horizontal ? 'horizontal' : ''} ${disabled ? 'disabled' : ''}"
-             data-a="${tile.a}" data-b="${tile.b}">
-          <div class="half pips-${tile.a}">${createPips(tile.a)}</div>
-          <div class="half pips-${tile.b}">${createPips(tile.b)}</div>
-        </div>`;
-    }
-
-    function renderBoard() {
-      const el = document.getElementById('board');
-      if (!board.length) {
-        el.innerHTML = '<span style="color:var(--hint)">Стол пуст</span>';
-        return;
-      }
-      el.innerHTML = board.map(t => {
-        const isDouble = t.a === t.b;
-        return renderTile(t, !isDouble);
-      }).join('');
-    }
-
-    function renderHand() {
-      const el = document.getElementById('playerHand');
-      const human = players.find(p => p.isHuman);
-      if (!human) return;
-
-      const playable = (!gameOver && players[currentPlayer].isHuman)
-        ? getPlayable(human.hand) : [];
-
-      el.innerHTML = human.hand.map(t => {
-        const can = playable.some(p => p.a === t.a && p.b === t.b);
-        const disabled = gameOver || !players[currentPlayer].isHuman || !can;
-        return renderTile(t, false, disabled);
-      }).join('');
-
-      el.querySelectorAll('.domino:not(.disabled)').forEach(dom => {
-        dom.onclick = () => selectTile(+dom.dataset.a, +dom.dataset.b);
+  // Навешиваем «Пуньк!» на все кнопки
+  function attachPunkToButtons() {
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playPunk();
       });
+    });
+  }
+
+  // ===== STATE =====
+  let playerName = 'ТЫ';
+  let currentRound = 1;
+  let players = [];
+  let isThrowing = false;
+
+  const BOT_NAMES = [
+    'ПАНК', 'АНАРХИЯ', 'ПИВО', 'ДРАКА', 'ГИТАРА',
+    'МОШ', 'КРОВЬ', 'УЛИЦА', 'ХАОС'
+  ];
+
+  // ===== INTRO ANIMATION =====
+  setTimeout(() => {
+    document.getElementById('pxt-title').classList.add('show');
+  }, 300);
+
+  setTimeout(() => {
+    document.getElementById('alco-title').classList.add('show');
+  }, 900);
+
+  setTimeout(() => {
+    document.getElementById('intro').style.opacity = '0';
+    document.getElementById('intro').style.transition = 'opacity 0.8s';
+    setTimeout(() => {
+      document.getElementById('intro').style.display = 'none';
+      showScreen('register-screen');
+      attachPunkToButtons();
+    }, 800);
+  }, 2800);
+
+  // ===== HELPERS =====
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function generateScore() {
+    const r = Math.random();
+    if (r < 0.08) return 0;
+    if (r < 0.15) return 1;
+    if (r < 0.25) return 2;
+    if (r < 0.35) return 3;
+    if (r < 0.50) return 4;
+    if (r < 0.65) return 5;
+    if (r < 0.78) return 6;
+    if (r < 0.88) return 7;
+    if (r < 0.95) return 8;
+    if (r < 0.98) return 9;
+    return 10;
+  }
+
+  function createBottles() {
+    const area = document.getElementById('bottles-area');
+    area.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement('div');
+      b.className = 'bottle';
+      b.textContent = '🍺';
+      area.appendChild(b);
     }
+  }
 
-    function renderPlayersInfo() {
-      const el = document.getElementById('playersInfo');
-      el.innerHTML = players.map((p, i) => `
-        <div class="player-card ${i === currentPlayer ? 'active' : ''}">
-          <div>${p.isHuman ? 'Ты' : p.name.split(' ')[1]}</div>
-          <div>${p.hand.length} кост.</div>
-        </div>
-      `).join('');
-    }
+  function animateThrow(score) {
+    return new Promise(resolve => {
+      const ball = document.getElementById('ball');
+      const bottles = document.querySelectorAll('.bottle');
 
-    function updateUI() {
-      renderPlayersInfo();
-      renderBoard();
-      renderHand();
-
-      const humanTurn = !gameOver && players[currentPlayer]?.isHuman;
-      const human = players.find(p => p.isHuman);
-      const canDraw = humanTurn && deck.length > 0 && getPlayable(human.hand).length === 0;
-      const canPass = humanTurn && deck.length === 0 && getPlayable(human.hand).length === 0;
-
-      document.getElementById('btnDraw').disabled = !canDraw;
-      document.getElementById('btnPass').disabled = !canPass;
-      document.getElementById('bazarInfo').textContent =
-        `Базар: ${deck.length} | Ходит: ${players[currentPlayer]?.isHuman ? 'Ты' : players[currentPlayer]?.name}`;
-    }
-
-    // ===== Логика =====
-    function startGame() {
-      const botCount = +document.getElementById('botCount').value;
-      deck = createDeck();
-
-      players = [{
-        name: "Ты",
-        hand: deck.splice(0, 7),
-        isHuman: true,
-        style: null,
-        score: 0
-      }];
-
-      // Добавляем ботов
-      const used = new Set();
-      for (let i = 0; i < botCount; i++) {
-        let bot;
-        do {
-          bot = BOTS[Math.floor(Math.random() * BOTS.length)];
-        } while (used.has(bot.name) && used.size < BOTS.length);
-        used.add(bot.name);
-
-        players.push({
-          name: bot.name,
-          hand: deck.splice(0, 7),
-          isHuman: false,
-          style: bot.style,
-          score: 0
-        });
-      }
-
-      board = [];
-      leftEnd = rightEnd = null;
-      currentPlayer = 0;
-      gameOver = false;
-      selectedTile = null;
-      pendingSideChoice = false;
-
-      // Кто ходит первым — у кого старший дубль
-      let bestDouble = -1;
-      let starter = 0;
-      players.forEach((p, idx) => {
-        p.hand.forEach(t => {
-          if (t.a === t.b && t.a > bestDouble) {
-            bestDouble = t.a;
-            starter = idx;
-          }
-        });
+      bottles.forEach(b => {
+        b.classList.remove('broken', 'shake');
+        b.style.opacity = '1';
+        b.style.transform = '';
       });
-      currentPlayer = starter;
 
-      document.getElementById('setup').style.display = 'none';
-      document.getElementById('gameArea').style.display = 'block';
-      document.getElementById('status').textContent =
-        players[currentPlayer].isHuman ? 'Твой ход' : `Ход: ${players[currentPlayer].name}`;
+      ball.classList.remove('flying');
+      void ball.offsetWidth;
+      ball.classList.add('flying');
 
-      updateUI();
+      setTimeout(() => {
+        // Голос «Тыдыщ»
+        playTydysh();
 
-      if (!players[currentPlayer].isHuman) {
-        setTimeout(botMove, 900);
-      }
-    }
-
-    function backToSetup() {
-      document.getElementById('setup').style.display = 'block';
-      document.getElementById('gameArea').style.display = 'none';
-      document.getElementById('sideButtons').classList.remove('show');
-    }
-
-    function selectTile(a, b) {
-      if (gameOver || !players[currentPlayer].isHuman) return;
-
-      selectedTile = { a, b };
-
-      // Подсветка
-      document.querySelectorAll('.domino').forEach(d => d.classList.remove('selected'));
-      const el = [...document.querySelectorAll('.domino')].find(d =>
-        +d.dataset.a === a && +d.dataset.b === b);
-      if (el) el.classList.add('selected');
-
-      if (board.length === 0) {
-        playSelected('right');
-        return;
-      }
-
-      const canLeft = canPlay(selectedTile, leftEnd);
-      const canRight = canPlay(selectedTile, rightEnd);
-
-      if (canLeft && canRight && leftEnd !== rightEnd) {
-        // Нужен выбор стороны
-        pendingSideChoice = true;
-        document.getElementById('sideButtons').classList.add('show');
-        document.getElementById('status').textContent = 'Выбери сторону';
-      } else if (canRight) {
-        playSelected('right');
-      } else if (canLeft) {
-        playSelected('left');
-      }
-    }
-
-    function playSelected(side) {
-      if (!selectedTile) return;
-
-      document.getElementById('sideButtons').classList.remove('show');
-      pendingSideChoice = false;
-
-      const human = players[currentPlayer];
-      const idx = human.hand.findIndex(t => t.a === selectedTile.a && t.b === selectedTile.b);
-      if (idx === -1) return;
-
-      human.hand.splice(idx, 1);
-      placeOnBoard(selectedTile, side);
-      playSound('place');
-      selectedTile = null;
-
-      afterMove();
-    }
-
-    function placeOnBoard(tile, side) {
-      if (board.length === 0) {
-        board.push({ ...tile });
-        leftEnd = tile.a;
-        rightEnd = tile.b;
-        return;
-      }
-
-      if (side === 'left') {
-        if (tile.b === leftEnd) {
-          board.unshift({ ...tile });
-          leftEnd = tile.a;
-        } else {
-          board.unshift({ a: tile.b, b: tile.a });
-          leftEnd = tile.b;
+        const indices = [...Array(10).keys()];
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
         }
-      } else {
-        if (tile.a === rightEnd) {
-          board.push({ ...tile });
-          rightEnd = tile.b;
-        } else {
-          board.push({ a: tile.b, b: tile.a });
-          rightEnd = tile.a;
-        }
-      }
-    }
+        const toBreak = indices.slice(0, score);
 
-    function afterMove() {
-      const p = players[currentPlayer];
-
-      if (p.hand.length === 0) {
-        endGame(currentPlayer);
-        return;
-      }
-
-      // Проверка на "рыбу"
-      const anyoneCanMove = players.some(pl =>
-        getPlayable(pl.hand).length > 0 || deck.length > 0
-      );
-
-      if (!anyoneCanMove) {
-        // Считаем очки
-        let minScore = Infinity;
-        let winners = [];
-        players.forEach((pl, i) => {
-          const s = pl.hand.reduce((sum, t) => sum + tileValue(t), 0);
-          if (s < minScore) {
-            minScore = s;
-            winners = [i];
-          } else if (s === minScore) {
-            winners.push(i);
-          }
+        toBreak.forEach((idx, i) => {
+          setTimeout(() => {
+            bottles[idx].classList.add('shake');
+            setTimeout(() => {
+              bottles[idx].classList.add('broken');
+            }, 180);
+          }, i * 50);
         });
-        endGame(winners.length === 1 ? winners[0] : -1);
-        return;
-      }
 
-      // Следующий игрок
-      currentPlayer = (currentPlayer + 1) % players.length;
-      document.getElementById('status').textContent =
-        players[currentPlayer].isHuman ? 'Твой ход' : `Ход: ${players[currentPlayer].name}`;
+        setTimeout(resolve, 900);
+      }, 480);
+    });
+  }
 
-      updateUI();
+  function updateRoundTable() {
+    const tbody = document.querySelector('#round-table tbody');
+    tbody.innerHTML = '';
 
-      if (!players[currentPlayer].isHuman) {
-        setTimeout(botMove, 800 + Math.random() * 600);
-      }
+    const sorted = [...players].sort((a, b) => b.total - a.total);
+
+    sorted.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      if (p.isPlayer) tr.classList.add('me');
+      tr.innerHTML = `
+        <td class="place">${i + 1}</td>
+        <td>${p.name}</td>
+        <td>${p.lastScore}</td>
+        <td>${p.total}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function showFinal() {
+    showScreen('final-screen');
+    const tbody = document.querySelector('#final-table tbody');
+    tbody.innerHTML = '';
+
+    const sorted = [...players].sort((a, b) => b.total - a.total);
+
+    sorted.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      if (p.isPlayer) tr.classList.add('me');
+      if (i === 0) tr.classList.add('winner');
+
+      const place = i === 0 ? '👑' : (i + 1);
+      tr.innerHTML = `
+        <td class="place">${place}</td>
+        <td>${p.name}</td>
+        <td>${p.total}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function initPlayers() {
+    players = [];
+    players.push({
+      name: playerName,
+      total: 0,
+      lastScore: 0,
+      isPlayer: true
+    });
+    BOT_NAMES.forEach(name => {
+      players.push({
+        name: name,
+        total: 0,
+        lastScore: 0,
+        isPlayer: false
+      });
+    });
+  }
+
+  // ===== START =====
+  document.getElementById('start-btn').addEventListener('click', () => {
+    const name = document.getElementById('name-input').value.trim().toUpperCase();
+    if (name.length < 1) {
+      document.getElementById('name-input').style.borderColor = '#f00';
+      return;
+    }
+    playerName = name;
+    initPlayers();
+    currentRound = 1;
+    startRound();
+  });
+
+  function startRound() {
+    showScreen('game-screen');
+    document.getElementById('results-area').style.display = 'none';
+    document.getElementById('throw-btn').style.display = 'block';
+    document.getElementById('throw-btn').disabled = false;
+    document.getElementById('status-text').textContent = 'ЖМИ ЖМЫХ';
+    document.getElementById('round-info').textContent = `РАУНД ${currentRound}/10`;
+    document.getElementById('player-total').textContent = `ОЧКИ: ${players[0].total}`;
+    createBottles();
+    isThrowing = false;
+  }
+
+  // ===== THROW =====
+  document.getElementById('throw-btn').addEventListener('click', async () => {
+    if (isThrowing) return;
+    isThrowing = true;
+    document.getElementById('throw-btn').disabled = true;
+    document.getElementById('status-text').textContent = 'ЛЕТИТ...';
+
+    const playerScore = generateScore();
+    await animateThrow(playerScore);
+
+    players[0].lastScore = playerScore;
+    players[0].total += playerScore;
+
+    document.getElementById('status-text').textContent = `ТЫ СБИЛ ${playerScore}`;
+    document.getElementById('player-total').textContent = `ОЧКИ: ${players[0].total}`;
+
+    await new Promise(r => setTimeout(r, 700));
+
+    for (let i = 1; i < players.length; i++) {
+      const score = generateScore();
+      players[i].lastScore = score;
+      players[i].total += score;
     }
 
-    function drawFromBazar() {
-      if (deck.length === 0 || !players[currentPlayer].isHuman) return;
-      const tile = deck.pop();
-      players[currentPlayer].hand.push(tile);
-      playSound('draw');
-      document.getElementById('status').textContent = `Взял ${tile.a}|${tile.b}`;
-      updateUI();
+    document.getElementById('throw-btn').style.display = 'none';
+    document.getElementById('status-text').textContent = `РАУНД ${currentRound} ЗАВЕРШЁН`;
+    updateRoundTable();
+    document.getElementById('results-area').style.display = 'flex';
+
+    if (currentRound >= 10) {
+      document.getElementById('next-btn').textContent = 'ИТОГИ';
+    } else {
+      document.getElementById('next-btn').textContent = 'ДАЛЕЕ';
     }
 
-    function passTurn() {
-      if (!players[currentPlayer].isHuman) return;
-      afterMove();
+    setTimeout(() => {
+      document.getElementById('results-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  });
+
+  // ===== NEXT ROUND =====
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (currentRound >= 10) {
+      showFinal();
+    } else {
+      currentRound++;
+      startRound();
     }
+  });
 
-    // ===== Улучшенный ИИ =====
-    function botMove() {
-      if (gameOver) return;
-      const bot = players[currentPlayer];
-      let playable = getPlayable(bot.hand);
+  // ===== RESTART =====
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    currentRound = 1;
+    initPlayers();
+    startRound();
+  });
 
-      // Берём из базара, если нужно
-      while (playable.length === 0 && deck.length > 0) {
-        bot.hand.push(deck.pop());
-        playable = getPlayable(bot.hand);
-      }
-
-      if (playable.length === 0) {
-        afterMove();
-        return;
-      }
-
-      // Выбор кости в зависимости от стиля
-      let best = playable[0];
-
-      if (bot.style === 'aggressive') {
-        // Любит дубли и большие значения
-        playable.sort((a, b) => {
-          const score = t => (t.a === t.b ? 12 : 0) + tileValue(t);
-          return score(b) - score(a);
-        });
-        best = playable[0];
-      }
-      else if (bot.style === 'careful') {
-        // Предпочитает маленькие кости и старается не открывать 6 и 5
-        playable.sort((a, b) => tileValue(a) - tileValue(b));
-        best = playable[0];
-      }
-      else if (bot.style === 'smart') {
-        // Более умный: предпочитает ходить тем, чего много у себя, и дубли
-        playable.sort((a, b) => {
-          const score = t => {
-            let s = tileValue(t);
-            if (t.a === t.b) s += 15;
-            // Бонус, если это число часто встречается в руке
-            const countA = bot.hand.filter(x => x.a === t.a || x.b === t.a).length;
-            const countB = bot.hand.filter(x => x.a === t.b || x.b === t.b).length;
-            s += Math.max(countA, countB) * 2;
-            return s;
-          };
-          return score(b) - score(a);
-        });
-        best = playable[0];
-      }
-
-      // Выбор стороны
-      let side = 'right';
-      if (board.length > 0) {
-        const canL = canPlay(best, leftEnd);
-        const canR = canPlay(best, rightEnd);
-        if (canL && !canR) side = 'left';
-        else if (canL && canR) {
-          // Умный бот иногда выбирает сторону осознанно
-          side = Math.random() > 0.45 ? 'left' : 'right';
-        }
-      }
-
-      const idx = bot.hand.findIndex(t => t.a === best.a && t.b === best.b);
-      bot.hand.splice(idx, 1);
-      placeOnBoard(best, side);
-      playSound('place');
-
-      afterMove();
+  // Enter на инпуте
+  document.getElementById('name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      document.getElementById('start-btn').click();
     }
-
-    function endGame(winnerIdx) {
-      gameOver = true;
-      let msg = '';
-
-      if (winnerIdx === -1) {
-        msg = 'Рыба! Ничья';
-      } else {
-        const winner = players[winnerIdx];
-        const points = players
-          .filter((_, i) => i !== winnerIdx)
-          .reduce((sum, p) => sum + p.hand.reduce((s, t) => s + tileValue(t), 0), 0);
-
-        if (winner.isHuman) {
-          msg = `Ты победил! +${points} очков`;
-          playSound('win');
-        } else {
-          msg = `${winner.name} победил (+${points})`;
-        }
-      }
-
-      document.getElementById('status').textContent = msg;
-      updateUI();
-    }
-  </script>
+  });
+</script>
 </body>
 </html>
